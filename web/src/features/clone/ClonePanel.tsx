@@ -194,7 +194,8 @@ export function ClonePanel({ languages, onRegister, onRegistered, onNotify }: Pr
         {busy ? 'Registering…' : 'Register voice'}
       </motion.button>
       <p className="mt-3 text-xs text-muted">
-        Use a clean, single-speaker clip. Reference and output languages may differ.
+        Use a clean, single-speaker clip. Reference and output languages may differ —
+        register once here, then pick the cloned voice and any target language in the console.
       </p>
     </form>
   )

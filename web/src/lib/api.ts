@@ -3,6 +3,7 @@ import type {
   ApiErrorBody,
   CloneResponse,
   HealthResponse,
+  NormalizeResponse,
   TTSRequest,
   VoicesResponse,
 } from './types'
@@ -70,6 +71,16 @@ export class ApiClient {
     return (await response.json()) as VoicesResponse
   }
 
+  async normalize(text: string, lang: string): Promise<NormalizeResponse> {
+    const response = await fetch(`${this.baseUrl}/normalize`, {
+      method: 'POST',
+      headers: { ...this.headers(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, lang }),
+    })
+    if (!response.ok) throw await this.errorFrom(response, 'Upgrade the backend to a full Maya Studio release.')
+    return (await response.json()) as NormalizeResponse
+  }
+
   async synthesize(request: TTSRequest): Promise<Blob> {
     const response = await fetch(`${this.baseUrl}/tts`, {
       method: 'POST',
@@ -81,11 +92,16 @@ export class ApiClient {
   }
 
   /** Read PCM chunks as they arrive and assemble a playable WAV at the end. */
-  async stream(request: TTSRequest, onProgress?: (bytes: number) => void): Promise<Blob> {
+  async stream(
+    request: TTSRequest,
+    onChunk?: (chunk: Uint8Array, receivedBytes: number) => void,
+    signal?: AbortSignal,
+  ): Promise<Blob> {
     const response = await fetch(`${this.baseUrl}/tts/stream`, {
       method: 'POST',
       headers: { ...this.headers(), 'Content-Type': 'application/json' },
       body: JSON.stringify(request),
+      signal,
     })
     if (!response.ok) throw await this.errorFrom(response, 'Try the non-streaming mode.')
     const rate = Number(response.headers.get('X-Sample-Rate')) || 24000
@@ -100,7 +116,7 @@ export class ApiClient {
       if (value) {
         chunks.push(value)
         received += value.length
-        onProgress?.(received)
+        onChunk?.(value, received)
       }
     }
     if (!received) throw new ApiClientError('empty_stream', 'No audio was received.', 'Turn off streamed generation.')

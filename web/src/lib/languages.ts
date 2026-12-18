@@ -46,6 +46,31 @@ export const BUILT_IN_VOICES: Voice[] = [
   { name: 'Tanushree', profile: 'Adult female · natural' },
 ]
 
+// Voices with at least one hour of training audio per language (model card).
+export const VOICE_LANGS: Record<string, string[]> = {
+  Ahana: ['bn', 'en', 'gu', 'hi', 'kn', 'ml', 'mr', 'or', 'pa', 'ta', 'te'],
+  Vaidehi: ['bn', 'en', 'gu', 'hi', 'kn', 'ml', 'mr', 'or', 'pa', 'ta', 'te'],
+  Malini: ['bn', 'en', 'gu', 'hi', 'kn', 'ml', 'mr', 'or', 'pa', 'ta', 'te'],
+  Charvi: ['bn', 'en', 'gu', 'hi', 'kn', 'ml', 'mr', 'or', 'pa', 'ta', 'te'],
+  Jahnavi: ['bn', 'en', 'gu', 'hi', 'kn', 'ml', 'mr', 'or', 'ta', 'te'],
+  Anirban: ['bn', 'en', 'gu', 'hi', 'kn', 'ml', 'mr', 'or', 'pa', 'ta', 'te'],
+  Nakul: ['bn', 'en', 'gu', 'hi', 'kn', 'ml', 'mr', 'or', 'pa', 'ta', 'te'],
+  Vasant: ['bn', 'en', 'gu', 'hi', 'kn', 'ml', 'mr', 'or', 'ta', 'te'],
+  Siddhant: ['bn', 'en', 'gu', 'hi', 'kn', 'ml', 'mr', 'or', 'pa', 'ta', 'te'],
+  Satvik: ['bn', 'en', 'gu', 'hi', 'kn', 'ml', 'mr', 'or', 'pa', 'ta', 'te'],
+  Abhay: ['en', 'hi'], Nivedita: ['en', 'hi'], Ishwari: ['hi'], Ritvik: ['hi'],
+  Vrinda: ['hi'], Sreekar: ['en', 'hi', 'te'], Kayal: ['en', 'ta'],
+  Shaunak: ['en', 'hi'], Akshat: ['en', 'hi'], Tanushree: ['en', 'hi'],
+}
+
+// Best-effort inline tags documented by the model card.
+export const EXPRESSIVE_TAGS = ['[laughs]', '[sighs]', '[whispers]', '[excited]', '[sad]']
+
+export function coverageNote(voice: string, langs: string[] | undefined): string {
+  const codes = langs ?? VOICE_LANGS[voice] ?? []
+  return codes.length ? `Best: ${codes.slice(0, 4).map(languageNative).join(' · ')}${codes.length > 4 ? '…' : ''}` : ''
+}
+
 export const languageNative = (code: string): string =>
   LANGUAGES.find((item) => item.code === code)?.native ?? code.toUpperCase()
 

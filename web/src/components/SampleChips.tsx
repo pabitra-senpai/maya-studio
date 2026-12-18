@@ -1,11 +1,12 @@
-import { LANGUAGES } from '../lib/languages'
+import { EXPRESSIVE_TAGS, LANGUAGES } from '../lib/languages'
 
 interface Props {
   lang: string
   onPick: (text: string) => void
+  onTag?: (tag: string) => void
 }
 
-export function SampleChips({ lang, onPick }: Props) {
+export function SampleChips({ lang, onPick, onTag }: Props) {
   const language = LANGUAGES.find((item) => item.code === lang)
   if (!language) return null
 
@@ -24,6 +25,23 @@ export function SampleChips({ lang, onPick }: Props) {
           </button>
         ))}
       </div>
+      {onTag && (
+        <div className="mt-3">
+          <span className="label">Expressive tags · best effort</span>
+          <div className="flex flex-wrap gap-2">
+            {EXPRESSIVE_TAGS.map((tag) => (
+              <button
+                key={tag}
+                type="button"
+                onClick={() => onTag(tag)}
+                className="min-h-11 rounded-full border border-line px-3 py-1.5 font-mono text-xs text-muted transition-colors hover:border-accent hover:text-accent"
+              >
+                {tag}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   )
 }

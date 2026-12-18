@@ -13,6 +13,7 @@ import { useTheme } from './hooks/useTheme'
 import { useToasts } from './hooks/useToasts'
 import { ApiClient, normalizeBaseUrl } from './lib/api'
 import { blobToDataUrl, computePeaks, dataUrlToBlob } from './lib/audio'
+import { StreamPlayer } from './lib/streamPlayer'
 import { BUILT_IN_VOICES, LANGUAGES } from './lib/languages'
 import { COLAB_URL, KAGGLE_URL, LIVE_URL, MODEL_URL, REPO_URL } from './lib/links'
 import {
@@ -30,6 +31,7 @@ import type {
   HealthResponse,
   HistoryEntry,
   PlaybackResult,
+  TTSRequest,
   Voice,
 } from './lib/types'
 
@@ -65,9 +67,13 @@ export default function App() {
   const [voices, setVoices] = useState<Voice[]>(BUILT_IN_VOICES)
   const [text, setText] = useState('')
   const [result, setResult] = useState<PlaybackResult | null>(null)
+  const [livePlayer, setLivePlayer] = useState<StreamPlayer | null>(null)
+  const [livePlaying, setLivePlaying] = useState(false)
+  const [liveBusy, setLiveBusy] = useState(false)
   const [busy, setBusy] = useState(false)
   const [history, setHistory] = useState<HistoryEntry[]>(loadHistory)
   const autoConnected = useRef(false)
+  const abortRef = useRef<AbortController | null>(null)
 
   const client = useMemo(
     () => new ApiClient(normalizeBaseUrl(baseUrl), apiKey || undefined),
@@ -113,51 +119,76 @@ export default function App() {
     if (baseUrl) void connect()
   }, [baseUrl, connect])
 
-  const generate = async (
-    value: string,
-    language: string,
-    voice: string,
-    normalize: boolean,
-    stream: boolean,
-  ) => {
+  const stopLive = () => {
+    abortRef.current?.abort()
+    abortRef.current = null
+    livePlayer?.stop()
+    setLivePlayer(null)
+    setLivePlaying(false)
+    setLiveBusy(false)
+  }
+
+  const generate = async (request: TTSRequest, stream: boolean) => {
     if (connection !== 'ready') {
       push(CONNECT_FIRST, 'error')
       return
     }
+    stopLive()
+    setResult(null)
     setBusy(true)
+    let player: StreamPlayer | null = null
     try {
-      const request = { text: value, lang: language, voice, normalize }
-      const blob = stream ? await client.stream(request) : await client.synthesize(request)
-      const peaks = await computePeaks(blob, 56, value)
+      if (stream) {
+        player = new StreamPlayer()
+        player.onState = setLivePlaying
+        setLivePlayer(player)
+        setLiveBusy(true)
+        abortRef.current = new AbortController()
+      }
+      const blob = stream
+        ? await client.stream(request, (chunk) => player?.pushChunk(chunk), abortRef.current?.signal)
+        : await client.synthesize(request)
+      abortRef.current = null
+      const peaks = await computePeaks(blob, 56, request.text)
       const mock = health?.mode === 'mock'
-      setResult({ blob, peaks, mock, lang: language, voice, text: value })
+      setResult({ blob, peaks, mock, lang: request.lang, voice: request.voice, text: request.text })
+      setLiveBusy(false)
       push(mock ? 'Your speech is ready. · Mock audio' : 'Your speech is ready.', mock ? 'info' : 'success')
 
       const audio = blob.size <= 512 * 1024 ? await blobToDataUrl(blob).catch(() => undefined) : undefined
       const entry: HistoryEntry = {
-        id: uid(),
-        text: value,
-        lang: language,
-        voice,
-        createdAt: Date.now(),
-        audio,
+        id: uid(), text: request.text, lang: request.lang, voice: request.voice,
+        createdAt: Date.now(), audio,
       }
       setHistory((current) => {
         const next = [entry, ...current].slice(0, HISTORY_LIMIT)
-        if (saveHistory(next) === 'failed') {
-          push('Browser storage is full; this take was not saved.', 'error')
-        }
+        if (saveHistory(next) === 'failed') push('Browser storage is full; this take was not saved.', 'error')
         return next
       })
     } catch (error) {
-      const message = error instanceof Error ? error.message : ERR_GENERATE
-      push(`${ERR_GENERATE} ${message}`.trim(), 'error')
+      player?.stop()
+      setLivePlayer(null)
+      setLivePlaying(false)
+      setLiveBusy(false)
+      if (error instanceof Error && error.name === 'AbortError') {
+        push('Generation cancelled.', 'info')
+      } else {
+        const message = error instanceof Error ? error.message : ERR_GENERATE
+        push(`${ERR_GENERATE} ${message}`.trim(), 'error')
+      }
     } finally {
       setBusy(false)
     }
   }
 
+  const previewNormalization = async (text: string, lang: string) => {
+    const response = await client.normalize(text, lang)
+    return response.normalized
+  }
+
   const replay = async (entry: HistoryEntry) => {
+    stopLive()
+    setResult(null)
     if (!entry.audio) {
       push('metadata only', 'error')
       return
@@ -182,6 +213,14 @@ export default function App() {
   const clearHistory = () => {
     setHistory([])
     saveHistory([])
+  }
+
+  const importHistory = (entries: HistoryEntry[]) => {
+    setHistory((current) => {
+      const next = [...entries, ...current].slice(0, HISTORY_LIMIT)
+      saveHistory(next)
+      return next
+    })
   }
 
   const register = async (form: FormData): Promise<CloneResponse> => {
@@ -261,12 +300,17 @@ export default function App() {
             languages={LANGUAGES}
             voices={voices}
             busy={busy}
-            onGenerate={(value, language, voice, normalize, stream) =>
-              void generate(value, language, voice, normalize, stream)
-            }
+            onGenerate={(request, stream) => void generate(request, stream)}
             onTextChange={setText}
+            onPreview={previewNormalization}
           />
-          <AudioPlayer result={result} />
+          <AudioPlayer
+            result={result}
+            livePlayer={livePlayer}
+            livePlaying={livePlaying}
+            liveBusy={liveBusy}
+            onCancelLive={stopLive}
+          />
         </Reveal>
 
         <Reveal className="mt-6 grid gap-5 lg:grid-cols-2">
@@ -281,6 +325,7 @@ export default function App() {
             onReplay={(entry) => void replay(entry)}
             onDelete={removeEntry}
             onClear={clearHistory}
+            onImport={importHistory}
           />
         </Reveal>
       </main>

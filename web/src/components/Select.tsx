@@ -270,6 +270,7 @@ export function Select({ label, value, onChange, options, searchable = false }: 
                         <span className="flex min-w-0 flex-col">
                           <span className="truncate text-sm font-medium">{option.label}</span>
                           {option.hint && <span className="truncate text-xs text-muted">{option.hint}</span>}
+                          {option.note && <span className="truncate text-[0.65rem] text-muted">{option.note}</span>}
                         </span>
                         {option.value === value && <Icon name="check" size={17} className="shrink-0 text-accent" />}
                       </button>

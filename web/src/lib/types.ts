@@ -1,12 +1,14 @@
 export interface Voice {
   name: string
   profile: string
+  langs?: string[]
 }
 
 export interface SelectOption {
   value: string
   label: string
   hint?: string
+  note?: string
 }
 
 export interface LanguageInfo {
@@ -22,7 +24,16 @@ export interface HealthResponse {
   model: string
   sample_rate: number
   version: string
+  max_seats?: number
+  formats?: string[]
+  capabilities?: string[]
   detail?: string
+}
+
+export interface NormalizeResponse {
+  text: string
+  lang: string
+  normalized: string
 }
 
 export interface VoicesResponse {
@@ -45,6 +56,12 @@ export interface TTSRequest {
   lang: string
   voice: string
   normalize: boolean
+  seed?: number
+  temperature?: number
+  top_k?: number
+  top_p?: number
+  repetition_penalty?: number
+  max_frames?: number
 }
 
 export interface HistoryEntry {

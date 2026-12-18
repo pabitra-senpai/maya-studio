@@ -8,18 +8,51 @@ interface Props {
   onReplay: (entry: HistoryEntry) => void
   onDelete: (id: string) => void
   onClear: () => void
+  onImport: (entries: HistoryEntry[]) => void
 }
 
-export function HistoryPanel({ entries, onReplay, onDelete, onClear }: Props) {
+export function HistoryPanel({ entries, onReplay, onDelete, onClear, onImport }: Props) {
+  const exportHistory = () => {
+    const url = URL.createObjectURL(new Blob([JSON.stringify(entries, null, 2)], { type: 'application/json' }))
+    const link = document.createElement('a')
+    link.href = url
+    link.download = 'maya-studio-history.json'
+    link.click()
+    URL.revokeObjectURL(url)
+  }
+
+  const importHistory = async (file?: File) => {
+    if (!file) return
+    try {
+      const parsed: unknown = JSON.parse(await file.text())
+      if (Array.isArray(parsed)) {
+        onImport(parsed.filter((item): item is HistoryEntry =>
+          Boolean(item && typeof item.id === 'string' && typeof item.text === 'string')))
+      }
+    } catch {
+      // Ignore malformed files; existing history is untouched.
+    }
+  }
+
   return (
     <div className="panel flex h-full flex-col p-5 sm:p-6">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="eyebrow">Recent takes</h3>
-        {entries.length > 0 && (
-          <button type="button" className="min-h-11 text-xs font-semibold text-muted hover:text-bad" onClick={onClear}>
-            Clear all
+        <div className="flex flex-wrap items-center gap-3">
+          <button type="button" className="min-h-11 text-xs font-semibold text-muted hover:text-accent" onClick={exportHistory}>
+            Export
           </button>
-        )}
+          <label className="min-h-11 cursor-pointer text-xs font-semibold text-muted hover:text-accent">
+            Import
+            <input type="file" accept="application/json" className="sr-only"
+              onChange={(event) => void importHistory(event.target.files?.[0])} />
+          </label>
+          {entries.length > 0 && (
+            <button type="button" className="min-h-11 text-xs font-semibold text-muted hover:text-bad" onClick={onClear}>
+              Clear all
+            </button>
+          )}
+        </div>
       </div>
       <p className="mt-1 text-sm text-muted">Saved in this browser only.</p>
 
