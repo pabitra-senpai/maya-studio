@@ -1,0 +1,47 @@
+/* A warm, editorial console. One accent, two intentional themes. */
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0b0b10;
+  --bg-elevated: #101018;
+  --surface: #16161f;
+  --surface-2: #1e1e2a;
+  --text: #f4f1ea;
+  --muted: #a6a1ad;
+  --line: rgba(255, 255, 255, 0.11);
+  --accent: #ff7a45;
+  --accent-soft: rgba(255, 122, 69, 0.14);
+  --accent-ink: #1a0d06;
+  --good: #5fe0a0;
+  --warn: #ffc866;
+  --bad: #ff7d92;
+  --shadow: 0 30px 90px rgba(0, 0, 0, 0.45);
+  --radius: 20px;
+  --grain-opacity: 0.05;
+  --font-display: 'Instrument Serif', 'Noto Serif Bengali', Georgia, serif;
+  --font-body: 'DM Sans', 'Noto Sans Bengali', 'Noto Sans Devanagari',
+    'Noto Sans Tamil', system-ui, sans-serif;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f5f1e8;
+  --bg-elevated: #fbf8f1;
+  --surface: #fffdf8;
+  --surface-2: #f0ebe0;
+  --text: #1d1813;
+  --muted: #6b6259;
+  --line: rgba(29, 24, 19, 0.14);
+  --accent: #c2410c;
+  --accent-soft: rgba(194, 65, 12, 0.1);
+  --accent-ink: #fff8f2;
+  --good: #16794a;
+  --warn: #9a6400;
+  --bad: #b32442;
+  --shadow: 0 24px 70px rgba(60, 40, 20, 0.13);
+  --grain-opacity: 0.035;
+}
+
+html[lang='bn'] {
+  --font-display: 'Noto Serif Bengali', 'Instrument Serif', Georgia, serif;
+}
