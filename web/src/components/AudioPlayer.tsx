@@ -2,14 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import { Icon } from './Icons'
 import { Waveform } from './Waveform'
-import { useT } from '../hooks/useI18n'
 import { formatTime } from '../lib/utils'
 import type { PlaybackResult } from '../lib/types'
 
 const SPEEDS = [1, 1.25, 1.5, 0.75]
 
 export function AudioPlayer({ result }: { result: PlaybackResult | null }) {
-  const t = useT()
   const audioRef = useRef<HTMLAudioElement>(null)
   const [url, setUrl] = useState<string | null>(null)
   const [playing, setPlaying] = useState(false)
@@ -63,13 +61,13 @@ export function AudioPlayer({ result }: { result: PlaybackResult | null }) {
   return (
     <div className="panel flex h-full min-h-[360px] flex-col p-5 sm:p-6">
       <div className="flex items-center justify-between gap-3">
-        <h3 className="eyebrow">{t('player')}</h3>
+        <h3 className="eyebrow">Listening desk</h3>
         {result?.mock && (
           <span
             className="rounded-full border px-2 py-1 text-[0.65rem] font-semibold"
             style={{ borderColor: 'var(--warn)', color: 'var(--warn)' }}
           >
-            {t('mockAudio')}
+            Mock audio
           </span>
         )}
       </div>
@@ -89,8 +87,10 @@ export function AudioPlayer({ result }: { result: PlaybackResult | null }) {
             <span className="grid h-14 w-14 place-items-center rounded-full bg-accent-soft text-accent">
               <Icon name="wave" size={26} />
             </span>
-            <p className="font-display text-xl">{t('playerEmpty')}</p>
-            <p className="max-w-[26ch] text-sm text-muted">{t('playerHint')}</p>
+            <p className="font-display text-xl">Your voice will appear here</p>
+            <p className="max-w-[26ch] text-sm text-muted">
+              Connect an engine, write something, then press Generate.
+            </p>
           </div>
         )}
       </div>
@@ -102,7 +102,7 @@ export function AudioPlayer({ result }: { result: PlaybackResult | null }) {
           type="button"
           onClick={toggle}
           disabled={!result}
-          aria-label={playing ? t('pause') : t('play')}
+          aria-label={playing ? 'Pause' : 'Play'}
           className="btn btn-primary h-14 w-14 shrink-0 rounded-full p-0"
           whileTap={{ scale: 0.9 }}
         >
@@ -121,12 +121,12 @@ export function AudioPlayer({ result }: { result: PlaybackResult | null }) {
             value={duration > 0 ? Math.min(1, time / duration) : 0}
             onChange={(event) => seek(Number(event.target.value))}
             disabled={!result}
-            aria-label={t('seek')}
+            aria-label="Seek audio"
             className="mt-2 block w-full accent-[var(--accent)] disabled:opacity-40"
           />
         </div>
 
-        <button type="button" className="btn min-h-11 px-3" onClick={cycleSpeed} aria-label={t('speed')}>
+        <button type="button" className="btn min-h-11 px-3" onClick={cycleSpeed} aria-label="Speed">
           {speed}×
         </button>
         <a
@@ -139,7 +139,7 @@ export function AudioPlayer({ result }: { result: PlaybackResult | null }) {
           }}
         >
           <Icon name="download" size={17} />
-          <span className="hidden sm:inline">{t('download')}</span>
+          <span className="hidden sm:inline">Download WAV</span>
         </a>
       </div>
 

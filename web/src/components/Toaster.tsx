@@ -1,6 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { Icon } from './Icons'
-import { useT } from '../hooks/useI18n'
 import type { Toast } from '../hooks/useToasts'
 
 const tone: Record<Toast['kind'], string> = {
@@ -10,7 +9,6 @@ const tone: Record<Toast['kind'], string> = {
 }
 
 export function Toaster({ toasts, onDismiss }: { toasts: Toast[]; onDismiss: (id: string) => void }) {
-  const t = useT()
   return (
     <div
       className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex flex-col items-center gap-2 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
@@ -35,7 +33,7 @@ export function Toaster({ toasts, onDismiss }: { toasts: Toast[]; onDismiss: (id
               type="button"
               className="shrink-0 text-muted hover:text-ink"
               onClick={() => onDismiss(toast.id)}
-              aria-label={t('close')}
+              aria-label="Close"
             >
               <Icon name="close" size={16} />
             </button>

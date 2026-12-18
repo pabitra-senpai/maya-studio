@@ -1,7 +1,5 @@
 import { motion } from 'motion/react'
-import { useT } from '../hooks/useI18n'
 import type { ConnectionState } from '../lib/types'
-import type { TranslationKey } from '../lib/i18n'
 
 const colors: Record<ConnectionState, string> = {
   ready: 'var(--good)',
@@ -10,15 +8,14 @@ const colors: Record<ConnectionState, string> = {
   offline: 'var(--bad)',
 }
 
-const labels: Record<ConnectionState, TranslationKey> = {
-  ready: 'ready',
-  checking: 'checking',
-  degraded: 'degraded',
-  offline: 'offline',
+const labels: Record<ConnectionState, string> = {
+  ready: 'Engine ready',
+  checking: 'Checking…',
+  degraded: 'Loading model',
+  offline: 'Not connected',
 }
 
 export function StatusPill({ state, detail }: { state: ConnectionState; detail?: string }) {
-  const t = useT()
   const color = colors[state]
   return (
     <span
@@ -33,7 +30,7 @@ export function StatusPill({ state, detail }: { state: ConnectionState; detail?:
         transition={{ duration: 1.1, repeat: state === 'checking' ? Infinity : 0 }}
       />
       <span className="truncate" style={{ color }}>
-        {t(labels[state])}
+        {labels[state]}
       </span>
     </span>
   )

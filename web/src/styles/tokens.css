@@ -41,7 +41,3 @@
   --shadow: 0 24px 70px rgba(60, 40, 20, 0.13);
   --grain-opacity: 0.035;
 }
-
-html[lang='bn'] {
-  --font-display: 'Noto Serif Bengali', 'Instrument Serif', Georgia, serif;
-}

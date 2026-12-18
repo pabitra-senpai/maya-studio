@@ -3,6 +3,12 @@ export interface Voice {
   profile: string
 }
 
+export interface SelectOption {
+  value: string
+  label: string
+  hint?: string
+}
+
 export interface LanguageInfo {
   code: string
   name: string
@@ -52,7 +58,6 @@ export interface HistoryEntry {
 }
 
 export type ConnectionState = 'offline' | 'checking' | 'degraded' | 'ready'
-export type UiLang = 'en' | 'bn'
 export type Theme = 'dark' | 'light'
 
 export interface ApiErrorBody {

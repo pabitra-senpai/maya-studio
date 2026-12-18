@@ -1,4 +1,3 @@
-import { useT } from '../hooks/useI18n'
 import { LANGUAGES } from '../lib/languages'
 
 interface Props {
@@ -7,13 +6,12 @@ interface Props {
 }
 
 export function SampleChips({ lang, onPick }: Props) {
-  const t = useT()
   const language = LANGUAGES.find((item) => item.code === lang)
   if (!language) return null
 
   return (
     <div className="mt-4">
-      <span className="label">{t('samples')}</span>
+      <span className="label">Try a phrase</span>
       <div className="flex flex-wrap gap-2">
         {language.samples.map((sample) => (
           <button

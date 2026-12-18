@@ -1,6 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { Icon } from '../../components/Icons'
-import { useT } from '../../hooks/useI18n'
 import { languageNative } from '../../lib/languages'
 import type { HistoryEntry } from '../../lib/types'
 
@@ -12,23 +11,21 @@ interface Props {
 }
 
 export function HistoryPanel({ entries, onReplay, onDelete, onClear }: Props) {
-  const t = useT()
-
   return (
     <div className="panel flex h-full flex-col p-5 sm:p-6">
       <div className="flex items-center justify-between gap-3">
-        <h3 className="eyebrow">{t('history')}</h3>
+        <h3 className="eyebrow">Recent takes</h3>
         {entries.length > 0 && (
           <button type="button" className="min-h-11 text-xs font-semibold text-muted hover:text-bad" onClick={onClear}>
-            {t('clearAll')}
+            Clear all
           </button>
         )}
       </div>
-      <p className="mt-1 text-sm text-muted">{t('historySub')}</p>
+      <p className="mt-1 text-sm text-muted">Saved in this browser only.</p>
 
       {entries.length === 0 ? (
         <div className="flex flex-1 items-center justify-center py-10 text-center text-sm text-muted">
-          {t('historyEmpty')}
+          Nothing here yet. Generate your first take.
         </div>
       ) : (
         <ul className="mt-4 flex-1 space-y-2 overflow-y-auto">
@@ -47,7 +44,7 @@ export function HistoryPanel({ entries, onReplay, onDelete, onClear }: Props) {
                   onClick={() => onReplay(entry)}
                   disabled={!entry.audio}
                   className="flex min-w-0 flex-1 items-center gap-3 rounded-lg p-1.5 text-left disabled:opacity-50"
-                  aria-label={t('replay')}
+                  aria-label="Replay"
                 >
                   <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-accent-soft text-accent">
                     <Icon name="play" size={16} />
@@ -62,7 +59,7 @@ export function HistoryPanel({ entries, onReplay, onDelete, onClear }: Props) {
                         hour: '2-digit',
                         minute: '2-digit',
                       })}
-                      {!entry.audio && ` · ${t('noAudio')}`}
+                      {!entry.audio && ' · metadata only'}
                     </span>
                   </span>
                 </button>
@@ -70,7 +67,7 @@ export function HistoryPanel({ entries, onReplay, onDelete, onClear }: Props) {
                   type="button"
                   onClick={() => onDelete(entry.id)}
                   className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-muted hover:text-bad"
-                  aria-label={t('delete')}
+                  aria-label="Delete"
                 >
                   <Icon name="trash" size={17} />
                 </button>

@@ -55,6 +55,14 @@ export function saveHistory(entries: HistoryEntry[]): SaveResult {
   return 'failed'
 }
 
+export function removeSetting(key: string): void {
+  try {
+    window.localStorage.removeItem(`${PREFIX}${key}`)
+  } catch {
+    // Storage may be unavailable; nothing to clean up in that case.
+  }
+}
+
 export function loadSetting<T>(key: string, fallback: T): T {
   const raw = read(`${PREFIX}${key}`)
   if (raw === null) return fallback
