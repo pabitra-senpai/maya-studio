@@ -39,8 +39,23 @@ breathing waveform. Every animation checks `useReducedMotion()` and the global
 Mobile-first fluid type with `clamp()`, a single-column layout that becomes a
 two-column console at `lg`, `min-w-0` on all grid children, `100dvh` heights,
 `env(safe-area-inset-*)` padding, 44 px minimum touch targets and no fixed-width
-elements. Verified by CSS review at 320/375/414/768/1024/1440/1920 px; no
-horizontal overflow paths (body also sets `overflow-x: hidden` as a guard).
+elements.
+
+No headless browser could be installed in this Termux environment (only the
+Android Python/Node toolchain is available; Chromium binaries require glibc), so
+verification was done by reasoning through the CSS at each required width:
+
+| Width | Layout review |
+|---|---|
+| 320 px | One column; header wraps; `clamp()` title bottoms out at 2.8 rem; `min-w-0` on inputs/selects/buttons; 16 px shell padding; no fixed widths. |
+| 375 / 414 px | Same one-column flow; sample chips wrap; transport controls wrap; audio waveform uses flex bars. |
+| 768 px | Two-column control grid inside the composer (`sm:`); panels remain full width. |
+| 1024 px | `lg:` console + player split (`1fr / 320–420px`) and clone + history split; grid children use `minmax(0,…)`. |
+| 1440 / 1920 px | Shell capped at 1320 px and centred; fluid title caps at 7 rem; no stretching or overflow. |
+
+Landscape phones and split-screen keep everything in the single-column flow
+because the two-column rules only apply at `lg`. `overflow-x: hidden` on `body`
+is a final guard, not a substitute for the above.
 
 ## Engineering trade-offs
 
