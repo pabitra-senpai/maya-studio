@@ -1,25 +1,24 @@
 import type { LanguageInfo, Voice } from './types'
 
 export interface LanguageOption extends LanguageInfo {
-  native: string
   samples: string[]
 }
 
 // Bengali first, English next, then the remaining verified codes.
-// All sample sentences are short, original demo text written for this project.
+// The interface is English-only: names and sample text are all in English.
 export const LANGUAGES: LanguageOption[] = [
-  { code: 'bn', name: 'Bengali', native: 'বাংলা', samples: ['আজ আবহাওয়া সুন্দর। চলো বাইরে ঘুরে আসি।', 'তোমার কথা শুনে আমার ভালো লাগলো।'] },
-  { code: 'en', name: 'English', native: 'English', samples: ['Hello! Let your words come alive today.', 'A small idea can become a beautiful story.'] },
-  { code: 'hi', name: 'Hindi', native: 'हिन्दी', samples: ['आज मौसम बहुत अच्छा है। चलो बाहर घूमते हैं।', 'आपकी बात सुनकर मुझे खुशी हुई।'] },
-  { code: 'as', name: 'Assamese', native: 'অসমীয়া', samples: ['আজিৰ বতৰ বহুত ধুনীয়া।', 'আপোনাৰ কথা শুনি ভাল লাগিল।'] },
-  { code: 'gu', name: 'Gujarati', native: 'ગુજરાતી', samples: ['આજનું હવામાન ખૂબ સુંદર છે.', 'તમારી વાત સાંભળીને આનંદ થયો.'] },
-  { code: 'kn', name: 'Kannada', native: 'ಕನ್ನಡ', samples: ['ಇಂದು ಹವಾಮಾನ ತುಂಬಾ ಚೆನ್ನಾಗಿದೆ.', 'ನಿಮ್ಮ ಮಾತು ಕೇಳಿ ಸಂತೋಷವಾಯಿತು.'] },
-  { code: 'ml', name: 'Malayalam', native: 'മലയാളം', samples: ['ഇന്ന് കാലാവസ്ഥ വളരെ മനോഹരമാണ്.', 'നിങ്ങളുടെ സംസാരം കേട്ട് സന്തോഷമായി.'] },
-  { code: 'mr', name: 'Marathi', native: 'मराठी', samples: ['आज हवामान खूप छान आहे.', 'तुमचे बोलणे ऐकून आनंद झाला.'] },
-  { code: 'or', name: 'Odia', native: 'ଓଡ଼ିଆ', samples: ['ଆଜି ପାଗ ବହୁତ ସୁନ୍ଦର।', 'ତୁମର କଥା ଶୁଣି ଭଲ ଲାଗିଲା।'] },
-  { code: 'pa', name: 'Punjabi', native: 'ਪੰਜਾਬੀ', samples: ['ਅੱਜ ਮੌਸਮ ਬਹੁਤ ਵਧੀਆ ਹੈ।', 'ਤੁਹਾਡੀ ਗੱਲ ਸੁਣ ਕੇ ਖੁਸ਼ੀ ਹੋਈ।'] },
-  { code: 'ta', name: 'Tamil', native: 'தமிழ்', samples: ['இன்று வானிலை மிக அழகாக உள்ளது.', 'உங்கள் பேச்சைக் கேட்டு மகிழ்ச்சி.'] },
-  { code: 'te', name: 'Telugu', native: 'తెలుగు', samples: ['ఈ రోజు వాతావరణం చాలా అందంగా ఉంది.', 'మీ మాటలు విని సంతోషించాను.'] },
+  { code: 'bn', name: 'Bengali', samples: ['The weather is beautiful today. Shall we go for a walk?', 'I was glad to hear from you.'] },
+  { code: 'en', name: 'English', samples: ['Hello! Let your words come alive today.', 'A small idea can become a beautiful story.'] },
+  { code: 'hi', name: 'Hindi', samples: ['The market is busy this evening. Let us finish our shopping soon.', 'Thank you for your kind message.'] },
+  { code: 'as', name: 'Assamese', samples: ['The morning light is lovely today.', 'I enjoyed our conversation yesterday.'] },
+  { code: 'gu', name: 'Gujarati', samples: ['The train arrives at six in the evening.', 'Your letter made me smile.'] },
+  { code: 'kn', name: 'Kannada', samples: ['The garden looks lovely after the rain.', 'I will call you tomorrow morning.'] },
+  { code: 'ml', name: 'Malayalam', samples: ['The sea is calm this morning.', 'We should plan the trip soon.'] },
+  { code: 'mr', name: 'Marathi', samples: ['The festival starts next week.', 'Please send me the details.'] },
+  { code: 'or', name: 'Odia', samples: ['The flowers bloom after the rain.', 'I will meet you at the library.'] },
+  { code: 'pa', name: 'Punjabi', samples: ['The road is quiet early in the morning.', 'Let us meet over tea.'] },
+  { code: 'ta', name: 'Tamil', samples: ['The book was very interesting.', 'I will write to you soon.'] },
+  { code: 'te', name: 'Telugu', samples: ['The sky looks clear tonight.', 'Thank you for coming.'] },
 ]
 
 // Verified from the official model card (20 built-in personas).
@@ -68,11 +67,8 @@ export const EXPRESSIVE_TAGS = ['[laughs]', '[sighs]', '[whispers]', '[excited]'
 
 export function coverageNote(voice: string, langs: string[] | undefined): string {
   const codes = langs ?? VOICE_LANGS[voice] ?? []
-  return codes.length ? `Best: ${codes.slice(0, 4).map(languageNative).join(' · ')}${codes.length > 4 ? '…' : ''}` : ''
+  return codes.length ? `Best: ${codes.slice(0, 4).map(languageName).join(' · ')}${codes.length > 4 ? '…' : ''}` : ''
 }
-
-export const languageNative = (code: string): string =>
-  LANGUAGES.find((item) => item.code === code)?.native ?? code.toUpperCase()
 
 export const languageName = (code: string): string =>
   LANGUAGES.find((item) => item.code === code)?.name ?? code.toUpperCase()

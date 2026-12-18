@@ -16,9 +16,10 @@ as it plays, and is directly seekable. Panels are named like pieces of hardware
 - Indic scripts render through **Noto Serif Bengali** (display) and **Noto Sans
   Bengali / Devanagari / Tamil** (body), with system fallback for the remaining
   scripts. The document is always `lang="en"`; the interface is English-only.
-- Speech-language options are shown in their **native script with the English
-  name beneath**, Bengali first. Cloned voices show the voice name with its
-  profile as secondary text; the voice list adds a search field.
+- The interface is fully English: speech-language options show the **English
+  name with its code beneath**, Bengali first, and all sample phrases are
+  English. Cloned voices show the voice name with its profile as secondary
+  text; the voice list adds a search field.
 - The one reusable `Select` component renders a desktop popover (flipping
   upward when short on space) and a mobile bottom sheet with a dimmed backdrop,
   safe-area padding and internal scrolling. It uses a portal so no parent

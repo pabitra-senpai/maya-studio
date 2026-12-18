@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { Icon } from '../../components/Icons'
-import { languageNative } from '../../lib/languages'
+import { languageName } from '../../lib/languages'
 import type { HistoryEntry } from '../../lib/types'
 
 interface Props {
@@ -85,7 +85,7 @@ export function HistoryPanel({ entries, onReplay, onDelete, onClear, onImport }:
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm">{entry.text}</span>
                     <span className="block truncate text-xs text-muted">
-                      {languageNative(entry.lang)} · {entry.voice} ·{' '}
+                      {languageName(entry.lang)} · {entry.voice} ·{' '}
                       {new Date(entry.createdAt).toLocaleString(undefined, {
                         month: 'short',
                         day: 'numeric',

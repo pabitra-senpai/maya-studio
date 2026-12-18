@@ -54,9 +54,9 @@ the notebook tab open while you use the site.
 `kn` Kannada · `ml` Malayalam · `mr` Marathi · `or` Odia · `pa` Punjabi ·
 `ta` Tamil · `te` Telugu
 
-The interface is English-only; the **speech-language** selector above still
-offers all 12 languages in their native scripts with English names, and sample
-phrases follow the selected language.
+The interface is fully English. The **speech-language** selector still offers
+all 12 languages (English names with their codes), and sample phrases follow the
+selected language.
 
 **Voices (20):** Ahana, Vaidehi, Malini, Charvi, Jahnavi, Anirban, Nakul, Vasant,
 Siddhant, Satvik, Abhay, Nivedita, Ishwari, Ritvik, Vrinda, Sreekar, Kayal,

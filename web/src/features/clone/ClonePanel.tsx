@@ -159,7 +159,7 @@ export function ClonePanel({ languages, onRegister, onRegistered, onNotify }: Pr
             label="Reference language"
             value={lang}
             onChange={setLang}
-            options={languages.map((item) => ({ value: item.code, label: item.native, hint: item.name }))}
+            options={languages.map((item) => ({ value: item.code, label: item.name, hint: item.code.toUpperCase() }))}
           />
         </div>
         <label className="min-w-0">

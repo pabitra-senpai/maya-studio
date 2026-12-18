@@ -5,7 +5,7 @@ import { SampleChips } from '../../components/SampleChips'
 import { Select } from '../../components/Select'
 import {
   coverageNote,
-  languageNative,
+  languageName,
   VOICE_LANGS,
   type LanguageOption,
 } from '../../lib/languages'
@@ -142,7 +142,7 @@ export function TTSComposer({ languages, voices, busy, onGenerate, onTextChange,
             label="Speech language"
             value={lang}
             onChange={setLang}
-            options={languages.map((item) => ({ value: item.code, label: item.native, hint: item.name }))}
+            options={languages.map((item) => ({ value: item.code, label: item.name, hint: item.code.toUpperCase() }))}
           />
         </div>
         <div className="min-w-0">
@@ -164,7 +164,7 @@ export function TTSComposer({ languages, voices, busy, onGenerate, onTextChange,
       {!covered && (
         <p className="mt-2 text-xs" style={{ color: 'var(--warn)' }}>
           Cross-lingual: {voice} was trained mainly for{' '}
-          {(voiceOption?.langs ?? VOICE_LANGS[voice] ?? []).map(languageNative).join(', ') || 'other languages'}.
+          {(voiceOption?.langs ?? VOICE_LANGS[voice] ?? []).map(languageName).join(', ') || 'other languages'}.
           Pronunciation may sound less native.
         </p>
       )}
@@ -213,7 +213,7 @@ export function TTSComposer({ languages, voices, busy, onGenerate, onTextChange,
         <Icon name={busy ? 'spark' : 'wave'} size={19} className={busy ? 'animate-pulse' : ''} />
         {busy ? 'Generating…' : 'Generate speech'}
       </motion.button>
-      <p className="mt-3 text-center text-xs text-muted">{languageNative(lang)} · 24 kHz · WAV</p>
+      <p className="mt-3 text-center text-xs text-muted">{languageName(lang)} · 24 kHz · WAV</p>
     </form>
   )
 }
