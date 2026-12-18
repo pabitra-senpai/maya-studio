@@ -48,6 +48,44 @@ def wav_duration(data: bytes) -> float:
         raise ValueError("The file is not a readable mono/stereo WAV.") from exc
 
 
+def available_formats() -> list[str]:
+    """Formats this environment can encode, from the optional soundfile codecs."""
+    formats = ['wav', 'pcm']
+    try:
+        import soundfile as sf  # type: ignore[import-not-found]
+
+        names = sf.available_formats()
+        if 'FLAC' in names:
+            formats.append('flac')
+        if 'MP3' in names and 'MPEG_LAYER_III' in sf.available_subtypes('MP3'):
+            formats.append('mp3')
+        if 'OGG' in names and 'OPUS' in sf.available_subtypes('OGG'):
+            formats.append('opus')
+    except Exception:  # noqa: BLE001 - soundfile is optional outside the notebook
+        pass
+    return formats
+
+
+def encode_audio(pcm: bytes, fmt: str, sample_rate: int) -> bytes:
+    """Encode raw s16le mono PCM into the requested OpenAI speech format."""
+    if fmt == 'wav':
+        return pcm16_to_wav(pcm, sample_rate)
+    if fmt == 'pcm':
+        return pcm
+    import numpy as np  # type: ignore[import-not-found]
+    import soundfile as sf  # type: ignore[import-not-found]
+
+    major, subtype = {
+        'flac': ('FLAC', 'PCM_16'),
+        'mp3': ('MP3', 'MPEG_LAYER_III'),
+        'opus': ('OGG', 'OPUS'),
+    }[fmt]
+    samples = np.frombuffer(pcm, dtype='<i2').astype('<f4') / 32768.0
+    buffer = io.BytesIO()
+    sf.write(buffer, samples, sample_rate, format=major, subtype=subtype)
+    return buffer.getvalue()
+
+
 def tone_waveform(text: str, seconds: float, sample_rate: int) -> list[float]:
     """Generate a clearly synthetic two-tone waveform for MOCK mode.
 
