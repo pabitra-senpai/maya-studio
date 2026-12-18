@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+
+# Node
+node_modules/
+dist/
+dist-ssr/
+.vite/
+*.local
+coverage/
+
+# Audio / samples (rights unclear) and secrets
+*.wav
+*.mp3
+*.ogg
+*.webm
+*.flac
+*.pcm
+*.mp4
+*.token
+secrets.*
+*.pem
+
+# Notebooks / OS
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db

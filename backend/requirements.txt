@@ -1,0 +1,10 @@
+# Lightweight wrapper dependencies. The heavy model stack (torch, maya3,
+# soundfile) is installed by the notebooks via `maya3[server]` on CUDA.
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.30,<1.0
+python-multipart>=0.0.9
+pydantic>=1.10,<3.0
+
+# Optional: local validation / tests (not needed to serve in a notebook).
+# httpx>=0.27            # for fastapi.testclient.TestClient
+# pytest>=8.0
