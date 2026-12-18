@@ -1,10 +1,10 @@
 # Maya Studio backend
 
-A small FastAPI wrapper around the open-weight **Maya 2 Native** model by Maya
-Research (Apache-2.0). The real model runs in Colab/Kaggle; this server is what
-the GitHub Pages site talks to through an HTTPS tunnel.
+A small FastAPI wrapper exposing the **full local API surface** of the open-weight
+**Maya 2 Native** model by Maya Research (Apache-2.0). The real model runs in
+Colab/Kaggle; the GitHub Pages site talks to this server through an HTTPS tunnel.
 
-> The model itself is **never** installed here by default. The notebooks install
+> The model itself is **not** installed here by default. The notebooks install
 > `maya3[server]` (torch + CUDA) in the notebook environment.
 
 ## Run locally
@@ -28,29 +28,46 @@ Interactive docs: http://localhost:8000/docs
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `MOCK` | `0` | `1` returns a synthetic tone (no model, no GPU). Report as `mode: mock` in `/health`. |
-| `API_KEY` | unset | If set, every request must send `X-API-Key: <value>`. |
-| `ALLOWED_ORIGINS` | `*` | Comma-separated CORS origins, e.g. `https://pabitra-senpai.github.io`. |
+| `MOCK` | `0` | `1` returns a synthetic tone (no model, no GPU). Reported in `/health`. |
+| `MAX_SEATS` | `1` | Concurrent engine seats. 1 seat peaks ~9.2 GB; 8 → 10.9 GB; 16 → 12.8 GB. A 16 GB T4 supports up to ~16. |
+| `API_KEY` | unset | If set, every HTTP request needs `X-API-Key` (WS uses the same header). |
+| `ALLOWED_ORIGINS` | `*` | Comma-separated CORS origins. |
+| `HF_HUB_OFFLINE` | unset | Set to `1` after caching weights, Mimi and ECAPA in the notebook. |
 
 ## Endpoints
 
+### Studio API
+
 | Method | Path | Description |
 |---|---|---|
-| `GET` | `/health` | `status`, `model_loaded`, `device`, `mode`, `sample_rate`. |
-| `GET` | `/voices` | 20 built-in voices, session clones, 12 language codes. |
-| `POST` | `/tts` | JSON `{text, lang, voice, normalize}` → WAV file. |
+| `GET` | `/health` | Status, device, seats, formats and capability list. |
+| `GET` | `/voices` | 20 built-in voices **with training-language coverage**, clones, 12 languages. |
+| `POST` | `/tts` | `{text, lang, voice, normalize, seed, temperature, top_k, top_p, repetition_penalty, max_frames}` → WAV. |
 | `POST` | `/tts/stream` | Same body → raw s16le PCM chunks (24 kHz, mono). |
-| `POST` | `/clone` | Multipart `audio`, `ref_text`, `lang`, `voice`, `consent` → registers a session voice. |
+| `POST` | `/normalize` | `{text, lang}` → normalized text preview (numbers, dates, currency, URLs). |
+| `POST` | `/clone` | Multipart `audio`, `ref_text`, `lang`, `voice`, `consent` → session voice. |
 
-Limits: text ≤ 1000 chars; languages limited to the verified 12 codes; clone
-reference audio ≤ 12 MB and 3–10 seconds. All errors are JSON with
-`error.code`, `error.message` and `error.hint` — never a raw stack trace.
+### OpenAI-compatible API
 
-## Concurrency and lifecycle
+| Method | Path | Description |
+|---|---|---|
+| `GET` | `/v1/models` | OpenAI-style model list (`maya3`). |
+| `POST` | `/v1/audio/speech` | `{input, language, voice, response_format, normalize, seed, …}`; `language` is auto-detected from script when omitted. Formats: `wav`, `pcm`, `flac`, `mp3`, `opus` (encoder permitting), plus `stream_format: "sse"`. Speed is 1.0. |
+| `GET` | `/v1/voices` | Voice list with `mode`, `ref_lang` and `meta.langs`. |
+| `POST` | `/v1/voices` | Multipart `ref_audio`, `voice_id`, `ref_text`, `lang`, `mode`. |
+| `DELETE` | `/v1/voices/{id}` | Remove a session voice. |
 
-The model is loaded once at startup (`max_seats=1`, ~9.2 GB peak, fits a 16 GB
-T4). All generation calls share a lock so concurrent web requests are safe.
-The reference clip for cloning is written to a temporary file, registered, and
-deleted immediately.
+### WebSocket
 
-See `docs/model-notes.md` for model facts verified from the official card.
+`WS /v1/tts/stream` implements the reference protocol: a `metadata` welcome,
+`speak` with a `context_id`, repeated `audio` messages (base64 PCM or `binary: true`
+frames), one `end` per context, `cancel`, and `ping`/`pong`. Up to 8 contexts per
+socket. The web app uses HTTP streaming for simple seek/download playback; the
+WebSocket is available for voice-agent adapters and cancellation.
+
+Limits: text ≤ 4000 chars; 12 verified language codes; cloning reference ≤ 12 MB
+and 3–10 s. Errors are JSON with `error.code`, `error.message` and `error.hint` —
+never a raw stack trace. The model is loaded once at startup and all calls share
+a lock; the engine itself batches concurrent seats.
+
+See `docs/model-notes.md` for all model facts verified from the official card.

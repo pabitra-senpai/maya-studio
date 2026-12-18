@@ -65,11 +65,18 @@ is a final guard, not a substitute for the above.
 
 ## Engineering trade-offs
 
-- **Streaming:** the backend streams raw s16le PCM. The client assembles it into
-  a canonical WAV and then plays it in one `<audio>` element. This keeps seek,
-  speed control and download simple and correct across browsers. True low-latency
-  playback would require a MediaSource WAV pipeline that most browsers cannot
-  append to reliably; that is intentionally out of scope.
+- **Streaming:** two modes. The default assembles raw s16le PCM into a canonical
+  WAV and plays it in an `<audio>` element (full seek, speed and download).
+  "Streamed generation" instead feeds each arriving chunk into a `StreamPlayer`
+  that schedules `AudioBufferSourceNode`s on an `AudioContext` for genuine
+  low-latency playback with pause/resume, speed and cancel; seeking is disabled
+  during live playback, and the assembled WAV is still available for download
+  and history once the stream ends.
+- **Full model controls:** the console exposes the documented per-call sampling
+  knobs (seed, temperature, top-k, repetition penalty), a normalizer preview,
+  voice training-language coverage with a cross-lingual warning, and best-effort
+  expressive tags. The backend also offers the OpenAI speech shape and a
+  WebSocket context/cancel protocol for external adapters.
 - **Cloning uploads** are converted to WAV in the browser (Web Audio decode +
   16-bit encode) so the backend never has to handle webm/opus containers.
 - **History** stores metadata and small audio data URLs when quota allows; if

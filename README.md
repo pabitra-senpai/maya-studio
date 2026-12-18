@@ -64,6 +64,35 @@ Shaunak, Akshat, Tanushree. Names are synthetic personas, not real people.
 Pick a voice with training coverage in your language for the most native sound;
 see the [model card](https://huggingface.co/maya-research/maya2-native#voices).
 
+## Full Maya 2 Native access
+
+The website and its backend expose the model's documented capabilities, not just
+basic TTS:
+
+- **12 languages, 20 voices** with training-language coverage shown in the voice
+  picker; cross-lingual combinations are flagged before you generate.
+- **Streaming** two ways: HTTP PCM chunks used for low-latency playback in the
+  browser, and a WebSocket (`/v1/tts/stream`) with context IDs, cancellation and
+  ping/pong for voice-agent adapters.
+- **Voice cloning** from a 3–10 s WAV clip with exact transcript and consent,
+  including cross-lingual cloning (reference language ≠ output language).
+- **Text normalization preview** for numbers, dates, currency, URLs and emails,
+  via the engine's bundled normalizer (`/normalize`).
+- **Sampling controls**: `seed`, `temperature`, `top_k`, `top_p` and
+  `repetition_penalty` per request — the same seed, text and voice reproduce the
+  same audio when the request runs alone.
+- **Expressive inline tags** (`[laughs]`, `[sighs]`, `[whispers]`, …) as sample
+  chips — best effort, as documented by the model card.
+- **OpenAI-compatible HTTP**: `POST /v1/audio/speech` (auto language detection,
+  `wav`/`pcm`/`flac`/`mp3`/`opus`, SSE), `GET/POST/DELETE /v1/voices` and
+  `GET /v1/models`. See [backend/README.md](backend/README.md).
+- **Optional offline mode**: cache weights + Mimi + ECAPA once, then set
+  `HF_HUB_OFFLINE=1` in the notebook.
+- **Installable PWA** with an offline shell, and history export/import.
+
+`MAX_SEATS` is configurable (1 seat ≈ 9.2 GB peak, 16 seats ≈ 12.8 GB); a free
+16 GB T4 can run up to about 16 seats, with one seat as the safe default.
+
 ## Free hosting options and honest limits
 
 | Option | Cost | Notes |
@@ -104,8 +133,9 @@ python -m pytest tests -q
 tested end to end without a GPU. It is off by default. With a real GPU and
 `maya3[server]` installed, omit it.
 
-Configuration via environment variables: `MOCK`, `API_KEY` (off by default),
-`ALLOWED_ORIGINS` (default `*`). See [backend/README.md](backend/README.md).
+Configuration via environment variables: `MOCK`, `MAX_SEATS`, `API_KEY` (off by
+default), `ALLOWED_ORIGINS` (default `*`), `HF_HUB_OFFLINE`. See
+[backend/README.md](backend/README.md).
 
 ## Responsible use and licensing
 
