@@ -15,9 +15,15 @@ as it plays, and is directly seekable. Panels are named like pieces of hardware
   with **DM Sans** for UI text.
 - Indic scripts render through **Noto Serif Bengali** (display) and **Noto Sans
   Bengali / Devanagari / Tamil** (body), with system fallback for the remaining
-  scripts. `[lang='bn']` swaps the display stack to Noto Serif Bengali.
-- Language options are shown in their **native script**, Bengali first.
-- A full Bengali/English UI toggle translates every string, including errors.
+  scripts. The document is always `lang="en"`; the interface is English-only.
+- Speech-language options are shown in their **native script with the English
+  name beneath**, Bengali first. Cloned voices show the voice name with its
+  profile as secondary text; the voice list adds a search field.
+- The one reusable `Select` component renders a desktop popover (flipping
+  upward when short on space) and a mobile bottom sheet with a dimmed backdrop,
+  safe-area padding and internal scrolling. It uses a portal so no parent
+  `overflow` can clip it, and supports listbox ARIA, arrow keys, Enter, Escape,
+  type-to-search and focus return.
 
 ## Colour and texture
 
@@ -47,11 +53,11 @@ verification was done by reasoning through the CSS at each required width:
 
 | Width | Layout review |
 |---|---|
-| 320 px | One column; header wraps; `clamp()` title bottoms out at 2.8 rem; `min-w-0` on inputs/selects/buttons; 16 px shell padding; no fixed widths. |
-| 375 / 414 px | Same one-column flow; sample chips wrap; transport controls wrap; audio waveform uses flex bars. |
-| 768 px | Two-column control grid inside the composer (`sm:`); panels remain full width. |
+| 320 px | One column; header now holds only the logo + theme button; `clamp()` title bottoms out at 2.8 rem; `min-w-0` on controls; 16 px shell padding. `Select` uses the mobile bottom sheet at ≤639 px. |
+| 375 / 414 px | Same one-column flow; sample chips and transport controls wrap; `Select` sheet uses `max-height: 70svh`, internal scrolling, `pb=max(1rem, env(safe-area-inset-bottom))` and 44 px option rows, portalled to `body`. |
+| 768 px | Two-column control grid inside the composer (`sm:`); panels stay full width; desktop `Select` popover anchors to the trigger and flips up if <300 px below. |
 | 1024 px | `lg:` console + player split (`1fr / 320–420px`) and clone + history split; grid children use `minmax(0,…)`. |
-| 1440 / 1920 px | Shell capped at 1320 px and centred; fluid title caps at 7 rem; no stretching or overflow. |
+| 1440 / 1920 px | Shell capped at 1320 px and centred; fluid title caps at 7 rem; popover width clamped to viewport, no stretching or overflow. |
 
 Landscape phones and split-screen keep everything in the single-column flow
 because the two-column rules only apply at `lg`. `overflow-x: hidden` on `body`

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { motion } from 'motion/react'
 import { Icon } from '../../components/Icons'
 import { SampleChips } from '../../components/SampleChips'
-import { useT } from '../../hooks/useI18n'
+import { Select } from '../../components/Select'
 import { languageNative, type LanguageOption } from '../../lib/languages'
 import { cx } from '../../lib/utils'
 import type { Voice } from '../../lib/types'
@@ -41,10 +41,7 @@ function Toggle({
         <span className="block text-xs text-muted">{hint}</span>
       </span>
       <span
-        className={cx(
-          'relative h-6 w-11 shrink-0 rounded-full transition-colors',
-          checked ? 'bg-accent' : '',
-        )}
+        className={cx('relative h-6 w-11 shrink-0 rounded-full transition-colors', checked ? 'bg-accent' : '')}
         style={checked ? undefined : { backgroundColor: 'var(--line)' }}
       >
         <motion.span
@@ -58,7 +55,6 @@ function Toggle({
 }
 
 export function TTSComposer({ languages, voices, busy, onGenerate, onTextChange }: Props) {
-  const t = useT()
   const [text, setText] = useState('')
   const [lang, setLang] = useState('bn')
   const [voice, setVoice] = useState('Ahana')
@@ -85,48 +81,57 @@ export function TTSComposer({ languages, voices, busy, onGenerate, onTextChange 
       }}
     >
       <label htmlFor="tts-text" className="label">
-        {t('textLabel')}
+        Say something
       </label>
       <textarea
         id="tts-text"
         className="control min-h-[150px] flex-1 py-3 text-base leading-relaxed sm:min-h-[190px]"
-        placeholder={t('textPlaceholder')}
+        placeholder="Type a sentence in the language you picked…"
         value={text}
         onChange={(event) => setTextValue(event.target.value)}
         maxLength={MAX_CHARS}
       />
       <div className="mt-1 text-right text-xs tabular-nums text-muted">
-        {text.length} / {MAX_CHARS} {t('chars')}
+        {text.length} / {MAX_CHARS} characters
       </div>
 
       <SampleChips lang={lang} onPick={setTextValue} />
 
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
-        <label className="min-w-0">
-          <span className="label">{t('langLabel')}</span>
-          <select className="control" value={lang} onChange={(event) => setLang(event.target.value)}>
-            {languages.map((item) => (
-              <option key={item.code} value={item.code}>
-                {item.native} · {item.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="min-w-0">
-          <span className="label">{t('voiceLabel')}</span>
-          <select className="control" value={voice} onChange={(event) => setVoice(event.target.value)}>
-            {voices.map((item) => (
-              <option key={item.name} value={item.name}>
-                {item.name} · {item.profile}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="min-w-0">
+          <span className="label">Language</span>
+          <Select
+            label="Speech language"
+            value={lang}
+            onChange={setLang}
+            options={languages.map((item) => ({ value: item.code, label: item.native, hint: item.name }))}
+          />
+        </div>
+        <div className="min-w-0">
+          <span className="label">Voice</span>
+          <Select
+            label="Voice"
+            value={voice}
+            onChange={setVoice}
+            searchable
+            options={voices.map((item) => ({ value: item.name, label: item.name, hint: item.profile }))}
+          />
+        </div>
       </div>
 
       <div className="mt-4 grid gap-2 sm:grid-cols-2">
-        <Toggle label={t('normalizeLabel')} hint={t('normalizeHint')} checked={normalize} onChange={setNormalize} />
-        <Toggle label={t('streamLabel')} hint={t('streamHint')} checked={stream} onChange={setStream} />
+        <Toggle
+          label="Normalize text"
+          hint="Speak numbers, dates and currency naturally."
+          checked={normalize}
+          onChange={setNormalize}
+        />
+        <Toggle
+          label="Streamed generation"
+          hint="Fetch audio in chunks instead of one response."
+          checked={stream}
+          onChange={setStream}
+        />
       </div>
 
       <motion.button
@@ -136,7 +141,7 @@ export function TTSComposer({ languages, voices, busy, onGenerate, onTextChange 
         whileTap={{ scale: 0.985 }}
       >
         <Icon name={busy ? 'spark' : 'wave'} size={19} className={busy ? 'animate-pulse' : ''} />
-        {busy ? t('generating') : t('generate')}
+        {busy ? 'Generating…' : 'Generate speech'}
       </motion.button>
       <p className="mt-3 text-center text-xs text-muted">{languageNative(lang)} · 24 kHz · WAV</p>
     </form>

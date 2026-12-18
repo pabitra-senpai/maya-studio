@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import { Icon } from '../../components/Icons'
-import { useT } from '../../hooks/useI18n'
+import { Select } from '../../components/Select'
 import { toWav } from '../../lib/audio'
 import { cx } from '../../lib/utils'
 import type { LanguageOption } from '../../lib/languages'
@@ -19,8 +19,9 @@ interface Props {
   onNotify: (message: string, kind: 'success' | 'error') => void
 }
 
+const CLONE_ERROR = 'Voice registration failed.'
+
 export function ClonePanel({ languages, onRegister, onRegistered, onNotify }: Props) {
-  const t = useT()
   const recorder = useRef<MediaRecorder | null>(null)
   const stream = useRef<MediaStream | null>(null)
   const [clip, setClip] = useState<Clip | null>(null)
@@ -39,7 +40,7 @@ export function ClonePanel({ languages, onRegister, onRegistered, onNotify }: Pr
     try {
       setClip(await toWav(file))
     } catch {
-      onNotify(t('errClone'), 'error')
+      onNotify(CLONE_ERROR, 'error')
     }
   }
 
@@ -60,20 +61,20 @@ export function ClonePanel({ languages, onRegister, onRegistered, onNotify }: Pr
         try {
           setClip(await toWav(new Blob(chunks, { type: device.mimeType || 'audio/webm' })))
         } catch {
-          onNotify(t('errClone'), 'error')
+          onNotify(CLONE_ERROR, 'error')
         }
       }
       device.start()
       setRecording(true)
     } catch {
-      onNotify(t('errClone'), 'error')
+      onNotify(CLONE_ERROR, 'error')
     }
   }
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault()
     if (!clip || !name.trim() || !transcript.trim() || !consent) {
-      onNotify(t('errClone'), 'error')
+      onNotify(CLONE_ERROR, 'error')
       return
     }
     const form = new FormData()
@@ -86,13 +87,13 @@ export function ClonePanel({ languages, onRegister, onRegistered, onNotify }: Pr
     try {
       const result = await onRegister(form)
       onRegistered({ name: result.voice, profile: 'Your voice (this session)' })
-      onNotify(t('okClone'), 'success')
+      onNotify('Voice registered. Pick it in the voice menu.', 'success')
       setClip(null)
       setTranscript('')
       setName('')
       setConsent(false)
     } catch (error) {
-      onNotify(error instanceof Error ? error.message : t('errClone'), 'error')
+      onNotify(error instanceof Error ? error.message : CLONE_ERROR, 'error')
     } finally {
       setBusy(false)
     }
@@ -102,13 +103,15 @@ export function ClonePanel({ languages, onRegister, onRegistered, onNotify }: Pr
 
   return (
     <form className="panel flex h-full flex-col p-5 sm:p-6" onSubmit={submit}>
-      <h3 className="eyebrow">{t('clone')}</h3>
-      <p className="mt-2 text-sm text-muted">{t('cloneSub')}</p>
+      <h3 className="eyebrow">Voice cloning</h3>
+      <p className="mt-2 text-sm text-muted">
+        Register a 3–10 second clip as a voice (with permission).
+      </p>
 
       <div className="mt-5 flex flex-wrap gap-2">
         <label className="btn min-h-11 cursor-pointer">
           <Icon name="upload" size={17} />
-          {t('upload')}
+          Upload WAV
           <input
             type="file"
             accept="audio/*"
@@ -124,7 +127,7 @@ export function ClonePanel({ languages, onRegister, onRegistered, onNotify }: Pr
           whileTap={{ scale: 0.97 }}
         >
           <Icon name={recording ? 'stop' : 'mic'} size={17} />
-          {recording ? t('stop') : t('record')}
+          {recording ? 'Stop' : 'Record'}
         </motion.button>
       </div>
 
@@ -135,33 +138,32 @@ export function ClonePanel({ languages, onRegister, onRegistered, onNotify }: Pr
           className={cx('mt-3 flex items-center gap-2 text-sm', invalidDuration ? 'text-warn' : 'text-good')}
         >
           <Icon name="check" size={16} />
-          {t('recorded')} · {clip.duration.toFixed(1)}s
+          Clip recorded · {clip.duration.toFixed(1)}s
           {invalidDuration && ' · 3–10s'}
         </motion.p>
       )}
 
       <label className="mt-5 block">
-        <span className="label">{t('transcriptLabel')}</span>
+        <span className="label">Exact transcript</span>
         <input
           className="control"
           value={transcript}
           onChange={(event) => setTranscript(event.target.value)}
-          placeholder={t('transcriptPlaceholder')}
+          placeholder="Type exactly what the clip says"
         />
       </label>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <div className="min-w-0">
+          <span className="label">Language</span>
+          <Select
+            label="Reference language"
+            value={lang}
+            onChange={setLang}
+            options={languages.map((item) => ({ value: item.code, label: item.native, hint: item.name }))}
+          />
+        </div>
         <label className="min-w-0">
-          <span className="label">{t('langLabel')}</span>
-          <select className="control" value={lang} onChange={(event) => setLang(event.target.value)}>
-            {languages.map((item) => (
-              <option key={item.code} value={item.code}>
-                {item.native}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="min-w-0">
-          <span className="label">{t('voiceNameLabel')}</span>
+          <span className="label">New voice name</span>
           <input
             className="control"
             value={name}
@@ -179,7 +181,7 @@ export function ClonePanel({ languages, onRegister, onRegistered, onNotify }: Pr
           checked={consent}
           onChange={(event) => setConsent(event.target.checked)}
         />
-        <span>{t('consent')}</span>
+        <span>I own this voice or have explicit permission to clone it.</span>
       </label>
 
       <motion.button
@@ -189,9 +191,11 @@ export function ClonePanel({ languages, onRegister, onRegistered, onNotify }: Pr
         whileTap={{ scale: 0.985 }}
       >
         <Icon name="spark" size={17} />
-        {busy ? t('registering') : t('register')}
+        {busy ? 'Registering…' : 'Register voice'}
       </motion.button>
-      <p className="mt-3 text-xs text-muted">{t('cloneTip')}</p>
+      <p className="mt-3 text-xs text-muted">
+        Use a clean, single-speaker clip. Reference and output languages may differ.
+      </p>
     </form>
   )
 }
