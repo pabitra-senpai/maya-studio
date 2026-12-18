@@ -40,8 +40,10 @@ flowchart LR
 
 1. Click **Open in Colab** or **Open in Kaggle** above. Set the accelerator to a
    **T4 GPU** (Kaggle: also turn **Internet = On**).
-2. Run all cells top to bottom. First run downloads ~5 GB of weights and can take
-   a few minutes. Copy the big printed URL from the tunnel cell.
+2. Run all cells top to bottom. The install cell downloads ~3–5 GB of CUDA
+   wheels and the server cell downloads ~5 GB of model files — 5–15 minutes of
+   apparent silence is normal on a first run (the install cell now shows a
+   progress bar). Copy the big printed URL from the tunnel cell.
 3. Open the [live site](https://pabitra-senpai.github.io/maya-studio/), paste the
    URL, press **Connect**, write something and press **Generate speech**.
 
