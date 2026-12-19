@@ -8,7 +8,7 @@ generation and zero-shot voice cloning.
 
 ![Maya Studio — a voice instrument for 12 languages](web/public/og-image.svg)
 
-**🔴 Live demo:** https://pabitra-senpai.github.io/maya-studio/
+**🔴 Live demo:** https://maya-studio.is-a.dev/
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/pabitra-senpai/maya-studio/blob/main/notebooks/maya_colab.ipynb)
 [![Open In Kaggle](https://kaggle.com/static/images/open-in-kaggle.svg)](https://www.kaggle.com/kernels/welcome?src=https://github.com/pabitra-senpai/maya-studio/blob/main/notebooks/maya_kaggle.ipynb)
@@ -44,7 +44,7 @@ flowchart LR
    wheels and the server cell downloads ~5 GB of model files — 5–15 minutes of
    apparent silence is normal on a first run (the install cell now shows a
    progress bar). Copy the big printed URL from the tunnel cell.
-3. Open the [live site](https://pabitra-senpai.github.io/maya-studio/), paste the
+3. Open the [live site](https://maya-studio.is-a.dev/), paste the
    URL, press **Connect**, write something and press **Generate speech**.
 
 **Every new notebook run gets a new URL** — paste the fresh one each time. Keep
@@ -121,7 +121,7 @@ Mimi CC-BY-4.0). It has no frame-by-frame streaming and requires adapting
 # Website (Vite + React + TypeScript + Tailwind + motion)
 cd web
 npm install
-npm run dev          # http://localhost:5173/maya-studio/
+npm run dev          # http://localhost:5173/
 npm run lint && npm test && npm run build
 
 # Backend — lightweight wrapper
