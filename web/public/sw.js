@@ -1,6 +1,6 @@
 /* Minimal installable-shell cache. Versioned so a new deploy replaces it. */
-const VERSION = 'maya-studio-v3'
-const BASE = '/maya-studio/'
+const VERSION = 'maya-studio-v4'
+const BASE = '/'
 const SHELL = [BASE, `${BASE}index.html`, `${BASE}favicon.svg`, `${BASE}manifest.webmanifest`, `${BASE}og-image.svg`]
 
 self.addEventListener('install', (event) => {

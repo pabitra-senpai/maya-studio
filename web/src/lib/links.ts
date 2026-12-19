@@ -1,5 +1,5 @@
 export const REPO_URL = 'https://github.com/pabitra-senpai/maya-studio'
-export const LIVE_URL = 'https://pabitra-senpai.github.io/maya-studio/'
+export const LIVE_URL = 'https://maya-studio.is-a.dev/'
 export const MODEL_URL = 'https://huggingface.co/maya-research/maya2-native'
 
 export const COLAB_URL =
